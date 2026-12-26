@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Cuối Học Kì I - Môn Toán 7 - THCS Nghĩa Tân</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Hiển thị phân số chuẩn đẹp */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.2em;
+            line-height: 1.05;
+            font-size: 0.92em;
+        }
+        .frac .num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 0.22em 0.08em;
+        }
+        .frac .den {
+            padding: 0.08em 0.22em 0;
+        }
+        /* Căn bậc hai */
+        .sqrt {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+        }
+        .sqrt-rad {
+            border-top: 1.5px solid currentColor;
+            padding-top: 1px;
+            padding-left: 2px;
+            padding-right: 2px;
+        }
+        /* Góc mũ */
+        .angle-hat {
+            position: relative;
+            display: inline-block;
+            padding-top: 0.22em;
+        }
+        .angle-hat::before {
+            content: "^";
+            position: absolute;
+            top: -0.35em;
+            left: 50%;
+            transform: translateX(-50%) scaleX(1.5);
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+        /* Dòng kẻ ô li cho phần tự luận */
+        .lined-textarea {
+            background-image: linear-gradient(to bottom, transparent 27px, #e2e8f0 28px);
+            background-size: 100% 28px;
+            line-height: 28px;
+            padding-top: 2px;
+        }
+        /* Kiểu chữ in ấn A4 */
+        @media print {
+            body {
+                background-color: #ffffff;
+                padding: 0;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .exam-paper {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            input, textarea {
+                border-color: #94a3b8 !important;
+            }
+            .lined-textarea {
+                background-image: linear-gradient(to bottom, transparent 27px, #cbd5e1 28px);
+            }
+        }
+        /* Hiệu ứng ẩn/hiện đáp án */
+        .answer-key {
+            display: none;
+        }
+        .answer-key.show {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Tùy chỉnh ô radio */
+        .option-label {
+            transition: all 0.15s ease;
+        }
+        .option-label:hover {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+        .correct-highlight {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #14532d !important;
+        }
+        .wrong-highlight {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #7f1d1d !important;
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+    <!-- Thanh công cụ nổi (không in) -->
+    <div class="no-print max-w-4xl mx-auto mb-4 sticky top-3 z-30">
+        <div class="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-blue-900 font-bold text-sm sm:text-base pl-1">
+                <span class="w-8 h-8 rounded-lg bg-blue-700 text-white flex items-center justify-center font-extrabold">7</span>
+                <span>Đề Toán 7 - THCS Nghĩa Tân</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="gradePart1()" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                    ✓ Chấm điểm Phần I
+                </button>
+                <button onclick="toggleAnswers()" id="btnToggleAns" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                    👁 Hiện đáp án &amp; HDC
+                </button>
+                <button onclick="resetExam()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition cursor-pointer">
+                    ↺ Làm lại
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                    🖨 In đề / Xuất PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo nổi (thay thế alert) -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium transition-all"></div>
+
+    <!-- Tờ đề thi chính -->
+    <main class="exam-paper max-w-4xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-5 sm:p-10">
+
+        <!-- Tiêu đề đề thi -->
+        <header class="border-b-2 border-slate-800 pb-4 mb-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center items-start">
+                <div>
+                    <p class="text-sm sm:text-base font-semibold tracking-wide text-slate-800">UBND PHƯỜNG NGHĨA ĐÔ</p>
+                    <p class="text-sm sm:text-base font-extrabold text-blue-900">TRƯỜNG THCS NGHĨA TÂN</p>
+                    <div class="w-28 h-[1.5px] bg-slate-700 mx-auto my-1.5"></div>
+                    <p class="text-xs sm:text-sm font-bold text-slate-700 tracking-wider">ĐỀ CHÍNH THỨC</p>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-blue-950 uppercase">ĐỀ KIỂM TRA CUỐI HỌC KÌ I</h1>
+                    <p class="text-sm sm:text-base font-bold text-slate-900">MÔN TOÁN 7</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-700">NĂM HỌC: 2026 – 2027</p>
+                    <p class="text-xs sm:text-sm italic text-slate-600 mt-1">Thời gian làm bài: 90 phút</p>
+                    <p class="text-[11px] text-slate-500">(Đề kiểm tra gồm 03 trang)</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Thông tin học sinh & Ô chấm điểm -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-7">
+            <!-- Thông tin học sinh -->
+            <div class="md:col-span-7 border-2 border-slate-300 rounded-xl p-4 bg-slate-50/60">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-blue-900 mb-3">Thông tin học sinh</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Họ và tên học sinh:</label>
+                        <input type="text" id="studentName" placeholder="Nhập họ và tên..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Lớp:</label>
+                        <input type="text" id="studentClass" placeholder="VD: 7A1" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày kiểm tra:</label>
+                        <input type="date" id="examDate" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Trường:</label>
+                        <input type="text" id="studentSchool" value="THCS Nghĩa Tân" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ô chấm điểm & Lời phê -->
+            <div class="md:col-span-5 border-2 border-blue-900 rounded-xl overflow-hidden flex flex-col">
+                <div class="bg-blue-900 text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 text-center">
+                    Ô chấm điểm
+                </div>
+                <div class="grid grid-cols-3 divide-x divide-slate-300 border-b border-slate-300 text-center bg-blue-50/40">
+                    <div class="p-2">
+                        <div class="text-[11px] font-semibold text-slate-600">Phần I (TN)</div>
+                        <div class="text-lg font-extrabold text-blue-900 mt-0.5"><span id="scorePart1Display">0,0</span><span class="text-xs font-normal text-slate-500">/3</span></div>
+                    </div>
+                    <div class="p-2">
+                        <div class="text-[11px] font-semibold text-slate-600">Phần II (TL)</div>
+                        <div class="text-lg font-extrabold text-blue-900 mt-0.5"><span id="scorePart2Display">0,0</span><span class="text-xs font-normal text-slate-500">/7</span></div>
+                    </div>
+                    <div class="p-2 bg-amber-50">
+                        <div class="text-[11px] font-bold text-amber-900">Tổng điểm</div>
+                        <div class="text-xl font-extrabold text-red-600 mt-0.5"><span id="totalScoreDisplay">0,0</span></div>
+                    </div>
+                </div>
+                <div class="p-2.5 flex-1 flex flex-col bg-white">
+                    <label class="text-[11px] font-bold text-slate-700 mb-1">Lời phê của giáo viên:</label>
+                    <textarea rows="3" placeholder="Nhận xét bài làm..." class="w-full flex-1 text-xs border border-slate-200 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN I: TRẮC NGHIỆM ==================== -->
+        <section class="mb-8">
+            <div class="bg-blue-900 text-white px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex justify-between items-center mb-4">
+                <span>PHẦN I. TRẮC NGHIỆM</span>
+                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">3,0 điểm</span>
+            </div>
+
+            <!-- 1. Trắc nghiệm nhiều lựa chọn -->
+            <div class="mb-6">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1">
+                    1. Trắc nghiệm nhiều lựa chọn <span class="font-normal text-slate-600">(1,0 điểm)</span>.
+                </h3>
+                <p class="text-xs sm:text-sm italic text-slate-600 mb-4">Học sinh chọn chữ cái đứng trước câu trả lời đúng.</p>
+
+                <!-- Câu 1 -->
+                <div class="mb-5 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q1-box">
+                    <p class="text-sm sm:text-base font-medium mb-2.5">
+                        <span class="font-bold text-blue-900">Câu 1.</span> Khẳng định nào sau đây là <span class="font-bold">đúng</span>?
+                    </p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q1" data-val="A">
+                            <input type="radio" name="q1" value="A" class="accent-blue-700">
+                            <span><b>A.</b> <span class="sqrt">√<span class="sqrt-rad">16</span></span> ∉ ℚ</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q1" data-val="B">
+                            <input type="radio" name="q1" value="B" class="accent-blue-700">
+                            <span><b>B.</b> −1,5 ∈ ℤ</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q1" data-val="C">
+                            <input type="radio" name="q1" value="C" class="accent-blue-700">
+                            <span><b>C.</b> <span class="frac"><span class="num">2</span><span class="den">3</span></span> ∈ ℤ</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q1" data-val="D">
+                            <input type="radio" name="q1" value="D" class="accent-blue-700">
+                            <span><b>D.</b> <span class="sqrt">√<span class="sqrt-rad">7</span></span> ∈ ℝ</span>
+                        </label>
+                    </div>
+                    <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                        <b>Đáp án đúng: D</b> (0,25 điểm) — Vì √7 là số vô tỉ nên thuộc tập hợp số thực ℝ.
+                    </div>
+                </div>
+
+                <!-- Câu 2 -->
+                <div class="mb-5 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q2-box">
+                    <p class="text-sm sm:text-base font-medium mb-3">
+                        <span class="font-bold text-blue-900">Câu 2.</span> Biểu đồ hình quạt tròn dưới đây biểu diễn kết quả khảo sát hoạt động cuối tuần yêu thích của các học sinh lớp 7C (mỗi bạn chọn một hoạt động). Hoạt động được nhiều bạn học sinh yêu thích nhất là:
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-4 bg-white p-3 rounded-xl border border-slate-200">
+                        <div class="text-center">
+                            <p class="text-xs font-bold text-slate-800 mb-2">Hoạt động cuối tuần yêu thích của học sinh lớp 7C</p>
+                            <!-- Inline SVG Biểu đồ hình quạt tròn -->
+                            <svg viewBox="0 0 220 220" class="w-44 h-44 mx-auto">
+                                <defs>
+                                    <!-- Sọc chéo cho 35% (Chơi thể thao) -->
+                                    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                        <line x1="0" y1="0" x2="0" y2="8" stroke="#0f172a" stroke-width="2.2" />
+                                    </pattern>
+                                    <!-- Chấm bi cho 30% (Xem phim) -->
+                                    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+                                        <circle cx="2" cy="2" r="1.2" fill="#0f172a" />
+                                    </pattern>
+                                    <!-- Caro chéo cho 15% (Hoạt động khác) -->
+                                    <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                        <line x1="0" y1="0" x2="0" y2="8" stroke="#0f172a" stroke-width="1.3" />
+                                        <line x1="0" y1="0" x2="8" y2="0" stroke="#0f172a" stroke-width="1.3" />
+                                    </pattern>
+                                </defs>
+                                <!-- Tâm (110,110), Bán kính r=90 -->
+                                <!-- 20% Đọc sách: -90° đến -18° -->
+                                <path d="M 110 110 L 110 20 A 90 90 0 0 1 195.6 82.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                                <!-- 35% Chơi thể thao: -18° đến 108° -->
+                                <path d="M 110 110 L 195.6 82.2 A 90 90 0 0 1 82.2 195.6 Z" fill="url(#stripes)" stroke="#0f172a" stroke-width="2"/>
+                                <!-- 30% Xem phim: 108° đến 216° -->
+                                <path d="M 110 110 L 82.2 195.6 A 90 90 0 0 1 37.2 57.1 Z" fill="url(#dots)" stroke="#0f172a" stroke-width="2"/>
+                                <!-- 15% Hoạt động khác: 216° đến 270° -->
+                                <path d="M 110 110 L 37.2 57.1 A 90 90 0 0 1 110 20 Z" fill="url(#cross)" stroke="#0f172a" stroke-width="2"/>
+                                <!-- Nhãn % -->
+                                <rect x="122" y="54" width="38" height="20" rx="3" fill="white" fill-opacity="0.9"/>
+                                <text x="141" y="69" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">20%</text>
+
+                                <rect x="124" y="138" width="38" height="20" rx="3" fill="white" fill-opacity="0.92"/>
+                                <text x="143" y="153" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">35%</text>
+
+                                <rect x="44" y="116" width="38" height="20" rx="3" fill="white" fill-opacity="0.92"/>
+                                <text x="63" y="131" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">30%</text>
+
+                                <rect x="64" y="49" width="38" height="20" rx="3" fill="white" fill-opacity="0.92"/>
+                                <text x="83" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">15%</text>
+                            </svg>
+                        </div>
+                        <!-- Chú giải -->
+                        <div class="text-xs sm:text-sm space-y-2">
+                            <div class="flex items-center gap-2.5">
+                                <svg width="26" height="16"><rect x="1" y="1" width="24" height="14" fill="#fff" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                <span>Đọc sách</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <svg width="26" height="16"><rect x="1" y="1" width="24" height="14" fill="url(#stripes)" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                <span>Chơi thể thao</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <svg width="26" height="16"><rect x="1" y="1" width="24" height="14" fill="url(#dots)" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                <span>Xem phim</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <svg width="26" height="16"><rect x="1" y="1" width="24" height="14" fill="url(#cross)" stroke="#0f172a" stroke-width="1.5"/></svg>
+                                <span>Hoạt động khác</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q2" data-val="A">
+                            <input type="radio" name="q2" value="A" class="accent-blue-700"><span><b>A.</b> Đọc sách.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q2" data-val="B">
+                            <input type="radio" name="q2" value="B" class="accent-blue-700"><span><b>B.</b> Chơi thể thao.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q2" data-val="C">
+                            <input type="radio" name="q2" value="C" class="accent-blue-700"><span><b>C.</b> Xem phim.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q2" data-val="D">
+                            <input type="radio" name="q2" value="D" class="accent-blue-700"><span><b>D.</b> Hoạt động khác.</span>
+                        </label>
+                    </div>
+                    <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                        <b>Đáp án đúng: B</b> (0,25 điểm) — Chơi thể thao chiếm tỉ lệ cao nhất (35%).
+                    </div>
+                </div>
+
+                <!-- Câu 3 -->
+                <div class="mb-5 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q3-box">
+                    <p class="text-sm sm:text-base font-medium mb-3">
+                        <span class="font-bold text-blue-900">Câu 3.</span> Cho hình vẽ dưới đây, biết <span class="italic font-semibold">EC // FG</span> và <span class="angle-hat">EBD</span> = 60°. Số đo của góc <span class="angle-hat">BDG</span> là:
+                    </p>
+                    <div class="bg-white border border-slate-200 rounded-xl p-2 mb-3 flex justify-center">
+                        <!-- Inline SVG Câu 3 -->
+                        <svg viewBox="0 0 360 190" class="w-full max-w-sm h-auto">
+                            <!-- Đường thẳng song song EC và FG -->
+                            <line x1="30" y1="55" x2="320" y2="55" stroke="#1e3a8a" stroke-width="2.2"/>
+                            <line x1="30" y1="135" x2="320" y2="135" stroke="#1e3a8a" stroke-width="2.2"/>
+                            <!-- Cát tuyến AD -->
+                            <line x1="108" y1="175" x2="238" y2="15" stroke="#1e3a8a" stroke-width="2.2"/>
+                            <!-- Các điểm -->
+                            <circle cx="30" cy="55" r="3" fill="#991b1b"/><text x="14" y="59" font-size="13" font-style="italic" font-weight="700">E</text>
+                            <circle cx="320" cy="55" r="3" fill="#991b1b"/><text x="328" y="59" font-size="13" font-style="italic" font-weight="700">C</text>
+                            <circle cx="30" cy="135" r="3" fill="#991b1b"/><text x="14" y="139" font-size="13" font-style="italic" font-weight="700">F</text>
+                            <circle cx="320" cy="135" r="3" fill="#991b1b"/><text x="328" y="139" font-size="13" font-style="italic" font-weight="700">G</text>
+                            <circle cx="238" cy="15" r="3" fill="#991b1b"/><text x="246" y="18" font-size="13" font-style="italic" font-weight="700">A</text>
+                            <circle cx="205.5" cy="55" r="3.5" fill="#991b1b"/><text x="188" y="45" font-size="13" font-style="italic" font-weight="700">B</text>
+                            <circle cx="140.5" cy="135" r="3.5" fill="#991b1b"/><text x="128" y="154" font-size="13" font-style="italic" font-weight="700">D</text>
+                            <!-- Ký hiệu góc -->
+                            <text x="166" y="74" font-size="12" font-weight="600" fill="#0f172a">60°</text>
+                            <text x="166" y="128" font-size="13" font-weight="700" fill="#dc2626">?</text>
+                        </svg>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q3" data-val="A">
+                            <input type="radio" name="q3" value="A" class="accent-blue-700"><span><b>A.</b> 120°.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q3" data-val="B">
+                            <input type="radio" name="q3" value="B" class="accent-blue-700"><span><b>B.</b> 30°.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q3" data-val="C">
+                            <input type="radio" name="q3" value="C" class="accent-blue-700"><span><b>C.</b> 60°.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q3" data-val="D">
+                            <input type="radio" name="q3" value="D" class="accent-blue-700"><span><b>D.</b> 90°.</span>
+                        </label>
+                    </div>
+                    <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                        <b>Đáp án đúng: C</b> (0,25 điểm) — Vì EC // FG nên hai góc so le trong bằng nhau: ∠BDG = ∠EBD = 60°.
+                    </div>
+                </div>
+
+                <!-- Câu 4 -->
+                <div class="mb-2 p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q4-box">
+                    <p class="text-sm sm:text-base font-medium mb-3">
+                        <span class="font-bold text-blue-900">Câu 4.</span> Hai tam giác vuông <span class="italic">ABC</span> và <span class="italic">DEF</span> trong hình vẽ dưới đây bằng nhau theo trường hợp nào?
+                    </p>
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 mb-3 flex justify-center">
+                        <!-- Inline SVG Câu 4: 2 tam giác vuông bằng nhau (cạnh huyền - cạnh góc vuông) -->
+                        <svg viewBox="0 0 380 135" class="w-full max-w-md h-auto">
+                            <!-- Tam giác ABC vuông tại A -->
+                            <polygon points="40,105 40,25 145,105" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2.2"/>
+                            <!-- Góc vuông tại A -->
+                            <polyline points="40,93 52,93 52,105" fill="none" stroke="#1e3a8a" stroke-width="1.6"/>
+                            <!-- Vạch bằng nhau AB -->
+                            <line x1="34" y1="65" x2="46" y2="65" stroke="#dc2626" stroke-width="2"/>
+                            <!-- Vạch bằng nhau BC (2 vạch) -->
+                            <line x1="87" y1="66" x2="95" y2="57" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="92" y1="70" x2="100" y2="61" stroke="#dc2626" stroke-width="2"/>
+                            <!-- Nhãn đỉnh -->
+                            <text x="23" y="114" font-size="13" font-style="italic" font-weight="700">A</text>
+                            <text x="24" y="24" font-size="13" font-style="italic" font-weight="700">B</text>
+                            <text x="150" y="114" font-size="13" font-style="italic" font-weight="700">C</text>
+
+                            <!-- Tam giác DEF vuông tại D -->
+                            <polygon points="220,105 220,25 325,105" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2.2"/>
+                            <!-- Góc vuông tại D -->
+                            <polyline points="220,93 232,93 232,105" fill="none" stroke="#1e3a8a" stroke-width="1.6"/>
+                            <!-- Vạch bằng nhau DE -->
+                            <line x1="214" y1="65" x2="226" y2="65" stroke="#dc2626" stroke-width="2"/>
+                            <!-- Vạch bằng nhau EF (2 vạch) -->
+                            <line x1="267" y1="66" x2="275" y2="57" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="272" y1="70" x2="280" y2="61" stroke="#dc2626" stroke-width="2"/>
+                            <!-- Nhãn đỉnh -->
+                            <text x="203" y="114" font-size="13" font-style="italic" font-weight="700">D</text>
+                            <text x="205" y="24" font-size="13" font-style="italic" font-weight="700">E</text>
+                            <text x="331" y="114" font-size="13" font-style="italic" font-weight="700">F</text>
+                        </svg>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q4" data-val="A">
+                            <input type="radio" name="q4" value="A" class="accent-blue-700"><span><b>A.</b> Cạnh huyền – góc nhọn.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q4" data-val="B">
+                            <input type="radio" name="q4" value="B" class="accent-blue-700"><span><b>B.</b> Hai cạnh góc vuông.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q4" data-val="C">
+                            <input type="radio" name="q4" value="C" class="accent-blue-700"><span><b>C.</b> Cạnh huyền – cạnh góc vuông.</span>
+                        </label>
+                        <label class="option-label flex items-center gap-2 p-2.5 rounded-lg border border-slate-300 bg-white cursor-pointer" data-q="q4" data-val="D">
+                            <input type="radio" name="q4" value="D" class="accent-blue-700"><span><b>D.</b> Cạnh – góc – cạnh.</span>
+                        </label>
+                    </div>
+                    <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                        <b>Đáp án đúng: C</b> (0,25 điểm) — Có cạnh huyền BC = EF và cạnh góc vuông AB = DE.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Trắc nghiệm đúng sai -->
+            <div class="mb-6">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1">
+                    2. Trắc nghiệm đúng sai <span class="font-normal text-slate-600">(1,0 điểm)</span>.
+                </h3>
+                <p class="text-xs sm:text-sm italic text-slate-600 mb-3">Học sinh chọn Đúng hoặc Sai cho mỗi khẳng định ở Câu 5 đến Câu 8.</p>
+
+                <div class="overflow-x-auto border border-slate-300 rounded-xl">
+                    <table class="w-full text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-800 border-b border-slate-300">
+                                <th class="text-left py-2.5 px-3 font-bold">Khẳng định</th>
+                                <th class="w-20 py-2.5 px-2 text-center font-bold border-l border-slate-300">Đúng</th>
+                                <th class="w-20 py-2.5 px-2 text-center font-bold border-l border-slate-300">Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr id="row-q5">
+                                <td class="py-2.5 px-3"><b>Câu 5.</b> Số 0,1(6) là một số vô tỉ.
+                                    <div class="answer-key text-xs text-emerald-700 font-semibold mt-1">→ Đáp án: Sai (0,1(6) là số thập phân vô hạn tuần hoàn nên là số hữu tỉ).</div>
+                                </td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q5" value="Đ" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q5" value="S" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                            </tr>
+                            <tr id="row-q6">
+                                <td class="py-2.5 px-3"><b>Câu 6.</b> Làm tròn số −2,357 đến hàng phần mười ta được −2,3.
+                                    <div class="answer-key text-xs text-emerald-700 font-semibold mt-1">→ Đáp án: Sai (Kết quả đúng là −2,4).</div>
+                                </td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q6" value="Đ" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q6" value="S" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                            </tr>
+                            <tr id="row-q7">
+                                <td class="py-2.5 px-3"><b>Câu 7.</b> Nếu đường thẳng c cắt hai đường thẳng a, b và trong các góc tạo thành có một cặp góc đồng vị bằng nhau thì <i>a // b</i>.
+                                    <div class="answer-key text-xs text-emerald-700 font-semibold mt-1">→ Đáp án: Đúng (Dấu hiệu nhận biết hai đường thẳng song song).</div>
+                                </td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q7" value="Đ" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q7" value="S" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                            </tr>
+                            <tr id="row-q8">
+                                <td class="py-2.5 px-3"><b>Câu 8.</b> Nếu Δ<i>ABC</i> = Δ<i>MNP</i> thì <i>AC</i> = <i>NP</i>.
+                                    <div class="answer-key text-xs text-emerald-700 font-semibold mt-1">→ Đáp án: Sai (Hai cạnh tương ứng đúng phải là AC = MP).</div>
+                                </td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q8" value="Đ" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                                <td class="text-center border-l border-slate-200"><input type="radio" name="q8" value="S" class="w-4 h-4 accent-blue-700 cursor-pointer"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. Trắc nghiệm trả lời ngắn -->
+            <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1">
+                    3. Trắc nghiệm trả lời ngắn <span class="font-normal text-slate-600">(1,0 điểm)</span>.
+                </h3>
+                <p class="text-xs sm:text-sm italic text-slate-600 mb-3">Học sinh chỉ ghi kết quả (số) vào ô trả lời.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Câu 9 -->
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q9-box">
+                        <p class="text-sm sm:text-base font-medium mb-3">
+                            <span class="font-bold text-blue-900">Câu 9.</span> Tính giá trị của biểu thức: <b>2,5 − 1,5 · (−2)²</b>
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-semibold text-slate-700">Kết quả:</label>
+                            <input type="text" id="q9" placeholder="VD: -3,5" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-bold">
+                        </div>
+                        <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                            <b>Đáp án đúng: −3,5</b> (0,5 điểm) — 2,5 − 1,5 · 4 = 2,5 − 6 = −3,5.
+                        </div>
+                    </div>
+
+                    <!-- Câu 10 -->
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/40" id="q10-box">
+                        <p class="text-sm sm:text-base font-medium mb-2">
+                            <span class="font-bold text-blue-900">Câu 10.</span> Cho hình vẽ dưới đây, biết Δ<i>ABC</i> có <span class="angle-hat">BAC</span> = 70°, <span class="angle-hat">ABC</span> = 50° và tia <i>Ax</i> song song với <i>BC</i>. Tính số đo góc <span class="angle-hat">xAC</span> (đơn vị: độ).
+                        </p>
+                        <div class="bg-white border border-slate-200 rounded-lg p-2 mb-2.5 flex justify-center">
+                            <!-- Inline SVG Câu 10 -->
+                            <svg viewBox="0 0 320 145" class="w-full max-w-[260px] h-auto">
+                                <!-- Tia Ax // BC -->
+                                <line x1="125" y1="22" x2="305" y2="22" stroke="#1e3a8a" stroke-width="2"/>
+                                <!-- Tam giác ABC -->
+                                <polygon points="35,125 225,125 125,22" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2"/>
+                                <!-- Điểm -->
+                                <circle cx="125" cy="22" r="3" fill="#991b1b"/><text x="115" y="15" font-size="12" font-style="italic" font-weight="700">A</text>
+                                <text x="307" y="25" font-size="12" font-style="italic" font-weight="700">x</text>
+                                <circle cx="35" cy="125" r="3" fill="#991b1b"/><text x="19" y="132" font-size="12" font-style="italic" font-weight="700">B</text>
+                                <circle cx="225" cy="125" r="3" fill="#991b1b"/><text x="231" y="132" font-size="12" font-style="italic" font-weight="700">C</text>
+                                <!-- Ký hiệu góc -->
+                                <text x="64" y="116" font-size="11" font-weight="600">50°</text>
+                                <text x="118" y="47" font-size="11" font-weight="600">70°</text>
+                                <path d="M 145 22 A 20 20 0 0 1 139 36" fill="none" stroke="#475569" stroke-width="1.5"/>
+                                <text x="150" y="38" font-size="12" font-weight="700" fill="#dc2626">?</text>
+                            </svg>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-semibold text-slate-700">Kết quả:</label>
+                            <input type="text" id="q10" placeholder="VD: 60" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-bold">
+                            <span class="text-sm font-semibold text-slate-600">độ</span>
+                        </div>
+                        <div class="answer-key mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                            <b>Đáp án đúng: 60</b> (0,5 điểm) — ∠C = 180° − (70° + 50°) = 60°. Vì Ax // BC nên ∠xAC = ∠C = 60° (so le trong).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== PHẦN II: TỰ LUẬN ==================== -->
+        <section class="page-break">
+            <div class="bg-blue-900 text-white px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex justify-between items-center mb-5">
+                <span>PHẦN II. TỰ LUẬN</span>
+                <span class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full">7,0 điểm</span>
+            </div>
+
+            <!-- Bài I -->
+            <div class="mb-6 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-blue-950">Bài I <span class="font-normal text-slate-600">(1,5 điểm)</span>. Thực hiện phép tính một cách hợp lí (nếu có thể):</h3>
+                    <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                        <input type="number" step="0.25" min="0" max="1.5" value="" placeholder="0" class="part2-score w-12 text-center font-bold text-sm border border-amber-300 rounded bg-white" oninput="updateTotalScore()">
+                        <span class="text-xs text-amber-800">/1,5</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm sm:text-base mb-3 pl-1">
+                    <div><b>1)</b> <span class="frac"><span class="num">7</span><span class="den">8</span></span> + <span class="frac"><span class="num">−2</span><span class="den">3</span></span> − 1</div>
+                    <div><b>2)</b> <span class="frac"><span class="num">5</span><span class="den">6</span></span> + <span class="frac"><span class="num">2</span><span class="den">9</span></span> − (<span class="frac"><span class="num">11</span><span class="den">6</span></span> + <span class="frac"><span class="num">11</span><span class="den">9</span></span> − <span class="frac"><span class="num">2</span><span class="den">3</span></span>)</div>
+                    <div><b>3)</b> 1<span class="frac"><span class="num">1</span><span class="den">5</span></span> · <span class="frac"><span class="num">−7</span><span class="den">4</span></span> + <span class="frac"><span class="num">6</span><span class="den">5</span></span> · <span class="sqrt">√<span class="sqrt-rad"><span class="frac"><span class="num">9</span><span class="den">16</span></span></span></span> + |−2|</div>
+                </div>
+                <textarea rows="4" placeholder="Bài làm Bài I..." class="lined-textarea w-full border border-slate-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="answer-key mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1.5 text-emerald-950">
+                    <p class="font-bold text-emerald-900">Hướng dẫn chấm Bài I (1,5 điểm):</p>
+                    <p><b>1) (0,5 đ):</b> (7/8 − 1) + (−2/3) = −1/8 − 2/3 = −3/24 − 16/24 = <b>−19/24</b>.</p>
+                    <p><b>2) (0,5 đ):</b> (5/6 − 11/6) + (2/9 − 11/9) + 2/3 = (−1) + (−1) + 2/3 = <b>−4/3</b>.</p>
+                    <p><b>3) (0,5 đ):</b> 6/5 · (−7/4) + 6/5 · 3/4 + 2 = 6/5 · (−7/4 + 3/4) + 2 = 6/5 · (−1) + 2 = <b>4/5</b>.</p>
+                </div>
+            </div>
+
+            <!-- Bài II -->
+            <div class="mb-6 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-blue-950">Bài II <span class="font-normal text-slate-600">(1,5 điểm)</span>. Tìm <i>x</i>, biết:</h3>
+                    <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                        <input type="number" step="0.25" min="0" max="1.5" value="" placeholder="0" class="part2-score w-12 text-center font-bold text-sm border border-amber-300 rounded bg-white" oninput="updateTotalScore()">
+                        <span class="text-xs text-amber-800">/1,5</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm sm:text-base mb-3 pl-1">
+                    <div><b>1)</b> <i>x</i> + <span class="frac"><span class="num">2</span><span class="den">5</span></span> = −<span class="frac"><span class="num">3</span><span class="den">10</span></span></div>
+                    <div><b>2)</b> (2<i>x</i>² − 10) · (<span class="frac"><span class="num">1</span><span class="den">2</span></span><i>x</i> − 3) = 0</div>
+                </div>
+                <textarea rows="4" placeholder="Bài làm Bài II..." class="lined-textarea w-full border border-slate-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="answer-key mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1.5 text-emerald-950">
+                    <p class="font-bold text-emerald-900">Hướng dẫn chấm Bài II (1,5 điểm):</p>
+                    <p><b>1) (0,5 đ):</b> x = −3/10 − 2/5 = <b>−7/10</b>.</p>
+                    <p><b>2) (1,0 đ):</b> 2x² − 10 = 0 hoặc ½x − 3 = 0. Suy ra x² = 5 (x = √5 hoặc x = −√5) hoặc x = 6. Vậy <b>x ∈ {√5; −√5; 6}</b>.</p>
+                </div>
+            </div>
+
+            <!-- Bài III -->
+            <div class="mb-6 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-blue-950">Bài III <span class="font-normal text-slate-600">(1,0 điểm)</span>.</h3>
+                    <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                        <input type="number" step="0.25" min="0" max="1" value="" placeholder="0" class="part2-score w-12 text-center font-bold text-sm border border-amber-300 rounded bg-white" oninput="updateTotalScore()">
+                        <span class="text-xs text-amber-800">/1,0</span>
+                    </div>
+                </div>
+                <p class="text-sm sm:text-base mb-3">Biểu đồ dưới đây biểu diễn lượng nước sinh hoạt (đơn vị: m³) mà gia đình bạn Hà sử dụng trong các tháng, từ tháng 7 đến tháng 11.</p>
+                
+                <!-- Inline SVG Biểu đồ đường gấp khúc -->
+                <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-3 mb-3 flex justify-center">
+                    <svg viewBox="0 0 460 220" class="w-full max-w-lg h-auto">
+                        <text x="235" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Lượng nước sinh hoạt của gia đình bạn Hà</text>
+                        <!-- Trục Y label -->
+                        <text x="16" y="110" text-anchor="middle" font-size="11" fill="#334155" transform="rotate(-90 16 110)">Lượng nước (m³)</text>
+                        <!-- Đường lưới ngang (0 -> 25, y: 175 -> 35) -->
+                        <g stroke="#cbd5e1" stroke-width="1">
+                            <line x1="55" y1="35" x2="430" y2="35"/>
+                            <line x1="55" y1="63" x2="430" y2="63"/>
+                            <line x1="55" y1="91" x2="430" y2="91"/>
+                            <line x1="55" y1="119" x2="430" y2="119"/>
+                            <line x1="55" y1="147" x2="430" y2="147"/>
+                        </g>
+                        <!-- Trục tọa độ -->
+                        <line x1="55" y1="30" x2="55" y2="175" stroke="#0f172a" stroke-width="1.5"/>
+                        <line x1="55" y1="175" x2="430" y2="175" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Giá trị trục Y -->
+                        <g font-size="11" text-anchor="end" fill="#334155">
+                            <text x="48" y="39">25</text>
+                            <text x="48" y="67">20</text>
+                            <text x="48" y="95">15</text>
+                            <text x="48" y="123">10</text>
+                            <text x="48" y="151">5</text>
+                            <text x="48" y="179">0</text>
+                        </g>
+                        <!-- Dữ liệu: Tháng 7=18(y=74.2), Tháng 8=20(y=63), Tháng 9=16(y=85.4), Tháng 10=15(y=91), Tháng 11=12(y=107.8) -->
+                        <polyline points="95,74.2 170,63 245,85.4 320,91 395,107.8" fill="none" stroke="#1e3a8a" stroke-width="2.5"/>
+                        <!-- Điểm dữ liệu -->
+                        <g fill="#0f172a">
+                            <circle cx="95" cy="74.2" r="4"/>
+                            <circle cx="170" cy="63" r="4"/>
+                            <circle cx="245" cy="85.4" r="4"/>
+                            <circle cx="320" cy="91" r="4"/>
+                            <circle cx="395" cy="107.8" r="4"/>
+                        </g>
+                        <!-- Nhãn số liệu -->
+                        <g font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">
+                            <text x="95" y="64">18</text>
+                            <text x="170" y="53">20</text>
+                            <text x="245" y="75">16</text>
+                            <text x="320" y="81">15</text>
+                            <text x="395" y="98">12</text>
+                        </g>
+                        <!-- Nhãn trục X -->
+                        <g font-size="11" text-anchor="middle" fill="#334155">
+                            <text x="95" y="193">Tháng 7</text>
+                            <text x="170" y="193">Tháng 8</text>
+                            <text x="245" y="193">Tháng 9</text>
+                            <text x="320" y="193">Tháng 10</text>
+                            <text x="395" y="193">Tháng 11</text>
+                        </g>
+                        <text x="242" y="212" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Tháng</text>
+                    </svg>
+                </div>
+
+                <div class="text-sm sm:text-base space-y-1 mb-3 pl-1">
+                    <p><b>1)</b> Tháng nào gia đình bạn Hà sử dụng nhiều nước nhất? Tháng nào sử dụng ít nước nhất?</p>
+                    <p><b>2)</b> Lượng nước gia đình bạn Hà sử dụng trong tháng 11 giảm bao nhiêu phần trăm so với tháng 8?</p>
+                </div>
+                <textarea rows="3" placeholder="Bài làm Bài III..." class="lined-textarea w-full border border-slate-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="answer-key mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1 text-emerald-950">
+                    <p class="font-bold text-emerald-900">Hướng dẫn chấm Bài III (1,0 điểm):</p>
+                    <p><b>1) (0,5 đ):</b> Nhiều nước nhất: <b>Tháng 8</b> (0,25 đ); Ít nước nhất: <b>Tháng 11</b> (0,25 đ).</p>
+                    <p><b>2) (0,5 đ):</b> Lượng nước giảm là 20 − 12 = 8 (m³). Tỉ lệ giảm so với tháng 8: (8 / 20) · 100% = <b>40%</b>.</p>
+                </div>
+            </div>
+
+            <!-- Bài IV -->
+            <div class="mb-6 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-blue-950">Bài IV <span class="font-normal text-slate-600">(2,5 điểm)</span>.</h3>
+                    <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                        <input type="number" step="0.25" min="0" max="2.5" value="" placeholder="0" class="part2-score w-12 text-center font-bold text-sm border border-amber-300 rounded bg-white" oninput="updateTotalScore()">
+                        <span class="text-xs text-amber-800">/2,5</span>
+                    </div>
+                </div>
+                <p class="text-sm sm:text-base mb-2">Cho tam giác <i>ABC</i> nhọn có <i>AB &lt; AC</i>. Gọi <i>M</i> là trung điểm của <i>BC</i>. Trên tia đối của tia <i>MA</i> lấy điểm <i>D</i> sao cho <i>MD = MA</i>.</p>
+                <div class="text-sm sm:text-base space-y-1 mb-3 pl-2">
+                    <p><b>1)</b> Chứng minh Δ<i>AMC</i> = Δ<i>DMB</i>, từ đó suy ra <span class="angle-hat">MAC</span> = <span class="angle-hat">MDB</span>.</p>
+                    <p><b>2)</b> Kẻ <i>BH</i> vuông góc với <i>AD</i> tại <i>H</i>, kẻ <i>CK</i> vuông góc với <i>AD</i> tại <i>K</i>. Chứng minh <i>M</i> là trung điểm của <i>HK</i>.</p>
+                    <p><b>3)</b> Kéo dài <i>BH</i> cắt <i>AC</i> tại <i>E</i>, kéo dài <i>CK</i> cắt <i>BD</i> tại <i>F</i>. Chứng minh <i>AE = DF</i> và ba điểm <i>E, M, F</i> thẳng hàng.</p>
+                </div>
+                <textarea rows="7" placeholder="Bài làm Bài IV (vẽ hình trên giấy kiểm tra và trình bày lời giải)..." class="lined-textarea w-full border border-slate-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="answer-key mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1.5 text-emerald-950">
+                    <p class="font-bold text-emerald-900">Hướng dẫn chấm Bài IV (2,5 điểm):</p>
+                    <p>• Vẽ hình đúng đến ý 1) và ghi GT – KL: <b>0,5 đ</b>.</p>
+                    <p><b>1) (0,75 đ):</b> Xét ΔAMC và ΔDMB có MA = MD (gt); ∠AMC = ∠DMB (đối đỉnh); MC = MB (M là trung điểm BC) ⇒ ΔAMC = ΔDMB (c.g.c) ⇒ ∠MAC = ∠MDB (hai góc tương ứng).</p>
+                    <p><b>2) (0,75 đ):</b> Xét hai tam giác vuông BHM (tại H) và CKM (tại K) có MB = MC; ∠BMH = ∠CMK (đối đỉnh) ⇒ ΔBHM = ΔCKM (cạnh huyền – góc nhọn) ⇒ MH = MK ⇒ M là trung điểm của HK.</p>
+                    <p><b>3) (0,5 đ):</b> Chứng minh ΔAHE = ΔDKF (g.c.g) ⇒ AE = DF. Từ đó chứng minh ΔAME = ΔDMF (c.g.c) ⇒ ∠AME = ∠DMF, suy ra ∠EMF = 180° nên E, M, F thẳng hàng.</p>
+                </div>
+            </div>
+
+            <!-- Bài V -->
+            <div class="mb-4 p-4 rounded-xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                    <h3 class="text-sm sm:text-base font-bold text-blue-950">Bài V <span class="font-normal text-slate-600">(0,5 điểm)</span>.</h3>
+                    <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-lg px-2.5 py-1">
+                        <span class="text-xs font-bold text-amber-900">Điểm:</span>
+                        <input type="number" step="0.25" min="0" max="0.5" value="" placeholder="0" class="part2-score w-12 text-center font-bold text-sm border border-amber-300 rounded bg-white" oninput="updateTotalScore()">
+                        <span class="text-xs text-amber-800">/0,5</span>
+                    </div>
+                </div>
+                <p class="text-sm sm:text-base mb-3">
+                    Hai bạn An và Bình có số tiền tiết kiệm bằng nhau. An dùng <span class="frac"><span class="num">1</span><span class="den">3</span></span> số tiền của mình để mua sách, Bình dùng 40 000 đồng để mua đồ dùng học tập. Sau đó, số tiền còn lại của An bằng <span class="frac"><span class="num">3</span><span class="den">4</span></span> số tiền còn lại của Bình. Hỏi lúc đầu mỗi bạn có bao nhiêu tiền tiết kiệm?
+                </p>
+                <textarea rows="4" placeholder="Bài làm Bài V..." class="lined-textarea w-full border border-slate-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="answer-key mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm space-y-1 text-emerald-950">
+                    <p class="font-bold text-emerald-900">Hướng dẫn chấm Bài V (0,5 điểm):</p>
+                    <p>Gọi số tiền tiết kiệm ban đầu của mỗi bạn là <i>m</i> (đồng, <i>m &gt; 40 000</i>).</p>
+                    <p>Số tiền còn lại của An là (2/3)<i>m</i>, của Bình là <i>m</i> − 40 000. Ta có: (2/3)<i>m</i> = (3/4)(<i>m</i> − 40 000) ⇒ (1/12)<i>m</i> = 30 000 ⇒ <i>m</i> = <b>360 000 đồng</b>.</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-6 pt-4 border-t border-slate-300">
+                <p class="font-extrabold tracking-widest text-slate-800 text-sm">——— HẾT ———</p>
+                <p class="text-xs italic text-slate-500 mt-1">Cán bộ coi kiểm tra không giải thích gì thêm.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let part1Score = 0;
+
+        // Đáp án chuẩn Phần I
+        const answersPart1 = {
+            q1: { ans: 'D', pt: 0.25 },
+            q2: { ans: 'B', pt: 0.25 },
+            q3: { ans: 'C', pt: 0.25 },
+            q4: { ans: 'C', pt: 0.25 },
+            q5: { ans: 'S', pt: 0.25 },
+            q6: { ans: 'S', pt: 0.25 },
+            q7: { ans: 'Đ', pt: 0.25 },
+            q8: { ans: 'S', pt: 0.25 }
+        };
+
+        // Định dạng số kiểu Việt Nam (dấu phẩy)
+        function formatVN(num) {
+            return num.toFixed(2).replace(/\.00$/, ',0').replace(/(\.\d)0$/, '$1').replace('.', ',');
+        }
+
+        // Hiển thị thông báo ngắn
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        // Chấm điểm tự động Phần I
+        function gradePart1() {
+            let score = 0;
+
+            // Xóa highlight cũ
+            document.querySelectorAll('.option-label').forEach(el => {
+                el.classList.remove('correct-highlight', 'wrong-highlight');
+            });
+            ['row-q5', 'row-q6', 'row-q7', 'row-q8', 'q9', 'q10'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('correct-highlight', 'wrong-highlight', 'bg-emerald-50', 'bg-red-50');
+            });
+
+            // Chấm câu 1 - 4
+            ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                const correctVal = answersPart1[q].ans;
+                const correctLabel = document.querySelector(`.option-label[data-q="${q}"][data-val="${correctVal}"]`);
+                if (selected) {
+                    const userLabel = selected.closest('.option-label');
+                    if (selected.value === correctVal) {
+                        score += answersPart1[q].pt;
+                        userLabel.classList.add('correct-highlight');
+                    } else {
+                        userLabel.classList.add('wrong-highlight');
+                        if (correctLabel) correctLabel.classList.add('correct-highlight');
+                    }
+                }
+            });
+
+            // Chấm câu 5 - 8 (Đúng/Sai)
+            ['q5', 'q6', 'q7', 'q8'].forEach(q => {
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                const row = document.getElementById(`row-${q}`);
+                if (selected) {
+                    if (selected.value === answersPart1[q].ans) {
+                        score += answersPart1[q].pt;
+                        row.classList.add('bg-emerald-50');
+                    } else {
+                        row.classList.add('bg-red-50');
+                    }
+                }
+            });
+
+            // Chấm câu 9: -3,5
+            const q9Input = document.getElementById('q9');
+            const q9Val = q9Input.value.trim().replace('−', '-').replace('.', ',');
+            if (q9Val === '-3,5' || q9Val === '-3.5') {
+                score += 0.5;
+                q9Input.classList.add('correct-highlight');
+            } else if (q9Val !== '') {
+                q9Input.classList.add('wrong-highlight');
+            }
+
+            // Chấm câu 10: 60
+            const q10Input = document.getElementById('q10');
+            const q10Val = q10Input.value.trim().replace('°', '').replace('độ', '').trim();
+            if (q10Val === '60') {
+                score += 0.5;
+                q10Input.classList.add('correct-highlight');
+            } else if (q10Val !== '') {
+                q10Input.classList.add('wrong-highlight');
+            }
+
+            part1Score = score;
+            updateTotalScore();
+            showToast(`Đã chấm xong Phần I: ${formatVN(part1Score)} / 3,0 điểm!`);
+        }
+
+        // Cập nhật tổng điểm (Phần I + Phần II)
+        function updateTotalScore() {
+            let part2Score = 0;
+            document.querySelectorAll('.part2-score').forEach(inp => {
+                const val = parseFloat(inp.value);
+                if (!isNaN(val) && val >= 0) {
+                    part2Score += val;
+                }
+            });
+            if (part2Score > 7) part2Score = 7;
+
+            document.getElementById('scorePart1Display').textContent = formatVN(part1Score);
+            document.getElementById('scorePart2Display').textContent = formatVN(part2Score);
+            document.getElementById('totalScoreDisplay').textContent = formatVN(part1Score + part2Score);
+        }
+
+        // Hiện / Ẩn đáp án & hướng dẫn chấm
+        function toggleAnswers() {
+            const keys = document.querySelectorAll('.answer-key');
+            const btn = document.getElementById('btnToggleAns');
+            const isShowing = keys[0].classList.contains('show');
+            keys.forEach(k => k.classList.toggle('show', !isShowing));
+            btn.textContent = isShowing ? '👁 Hiện đáp án & HDC' : '🙈 Ẩn đáp án & HDC';
+        }
+
+        // Làm lại đề
+        function resetExam() {
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.getElementById('q9').value = '';
+            document.getElementById('q10').value = '';
+            document.querySelectorAll('.option-label').forEach(el => el.classList.remove('correct-highlight', 'wrong-highlight'));
+            ['row-q5', 'row-q6', 'row-q7', 'row-q8', 'q9', 'q10'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('correct-highlight', 'wrong-highlight', 'bg-emerald-50', 'bg-red-50');
+            });
+            document.querySelectorAll('.part2-score').forEach(inp => inp.value = '');
+            part1Score = 0;
+            updateTotalScore();
+            showToast('Đã đặt lại bài làm Phần I và điểm số!');
+        }
+    </script>
+</body>
+</html>
